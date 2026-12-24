@@ -1,0 +1,26 @@
+Source: asl3-rf-updater
+Section: hamradio
+Priority: optional
+Maintainer: "Jory A. Pratt, W5GLE" <geekypenguin@gmail.com>
+Build-Depends: debhelper-compat (= 13), ruby
+Standards-Version: 4.6.2
+Homepage: https://github.com/hardenedpenguin/asl3-rf-updater
+Rules-Requires-Root: no
+
+Package: asl3-rf-updater
+Architecture: all
+Depends: ${misc:Depends},
+         ruby (>= 2.7),
+         asl3-asterisk,
+         asl3-tts,
+         sudo,
+         systemd,
+         debconf (>= 0.5) | debconf-2.0
+Description: Check for and approve system updates over RF on AllStarLink
+ Lets a control operator update an AllStarLink 3 node from the radio:
+  - *860 refreshes package lists and announces how many updates exist
+  - *861 approves and installs them within a confirmation window
+  - *862 cancels the pending request
+ .
+ Announcements use asl-tts. Upgrades run in their own systemd unit so an
+ Asterisk restart during the upgrade cannot interrupt dpkg.

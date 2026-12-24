@@ -1,0 +1,30 @@
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;;;;;;;;;; ASL3 RF Updater Customization ;;;;;;;;;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;MENU:asl3-rf-updater:functions:Check for and approve system updates via DTMF
+;
+; [functions] overrides for asl3-rf-updater. This file is loaded by
+; #tryinclude "custom/rpt/*.conf" in rpt.conf, which sits after the stock
+; [functions-main] and [functions] stanzas but before the node stanzas, so
+; [name](+) appends to them. rpt.conf is not modified.
+;
+; Asterisk copies a template's entries into a child when the child is parsed:
+;   - [functions] was parsed before this file, so it is appended directly.
+;   - Per-node tables such as [functions-NODE](functions-main,...) (created by
+;     sayip-node-utils) are parsed after this file and pick the commands up
+;     from functions-main. "+TEMPLATES=include" is required because a plain
+;     (+) does not match (!) templates.
+;
+; Change the DTMF codes on the left if they collide with your node, keeping
+; both blocks identical; spoken instructions follow the first block. Avoid
+; codes where one is a prefix of another function key (e.g. 86 and 861).
+;
+[functions](+)
+860 = cmd,/usr/sbin/asl3-rf-updater check
+861 = cmd,/usr/sbin/asl3-rf-updater approve
+862 = cmd,/usr/sbin/asl3-rf-updater cancel
+
+[functions-main](+TEMPLATES=include)
+860 = cmd,/usr/sbin/asl3-rf-updater check
+861 = cmd,/usr/sbin/asl3-rf-updater approve
+862 = cmd,/usr/sbin/asl3-rf-updater cancel

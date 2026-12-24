@@ -1,0 +1,11 @@
+asl3-rf-updater (1.0.0-1) unstable; urgency=medium
+
+  * Initial release: check, approve, and cancel system updates over RF via
+    DTMF, packaged like sayip-node-utils.
+  * Run approved upgrades in a transient systemd unit so an asl3-asterisk
+    restart cannot kill dpkg mid-upgrade.
+  * Keep existing conffiles and honor apt lock timeouts during upgrades.
+  * Install DTMF commands as custom/rpt/asl3-rf-updater.conf using
+    [functions](+); /etc/asterisk/rpt.conf is never modified.
+
+ -- "Jory A. Pratt, W5GLE" <geekypenguin@gmail.com>  Thu, 24 Dec 2026 07:30:00 -0600

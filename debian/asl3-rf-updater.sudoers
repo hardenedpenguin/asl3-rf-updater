@@ -1,0 +1,2 @@
+# Allow the asterisk user to run the DTMF update actions (exact arguments only).
+asterisk ALL=(root) NOPASSWD: /usr/sbin/asl3-rf-updater check, /usr/sbin/asl3-rf-updater approve, /usr/sbin/asl3-rf-updater cancel

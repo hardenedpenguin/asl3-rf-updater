@@ -1,0 +1,23 @@
+# Configuration for asl3-rf-updater
+# The package creates /etc/default/asl3-rf-updater from this file on first install.
+
+# AllStarLink node that receives spoken announcements (set by the package).
+NODE=
+
+# Seconds allowed between a check and its approval (30-900).
+CONFIRM_TIMEOUT=120
+
+# apt-get operation used for counting and installing updates:
+#   upgrade      - never removes packages or installs new dependencies
+#   dist-upgrade - also handles changed dependencies (same as full-upgrade)
+UPGRADE_MODE=upgrade
+
+# Log file for apt output and announcements.
+LOG_FILE=/var/log/asl3-rf-updater.log
+
+# Seconds to wait for another apt/dpkg process to release its lock.
+APT_LOCK_TIMEOUT=120
+
+# Seconds to wait for Asterisk after an upgrade before the final announcement
+# (upgrading asl3-asterisk restarts it).
+ASTERISK_WAIT=180

@@ -1,0 +1,18 @@
+# Debian package build artifacts
+debian/files
+debian/debhelper-build-stamp
+debian/*.substvars
+debian/*.debhelper
+debian/*.debhelper.log
+debian/.debhelper/
+debian/asl3-rf-updater/
+
+*.deb
+*.changes
+*.buildinfo
+*.dsc
+*.tar.*
+*.upload
+
+# Local build scratch dirs
+dist/

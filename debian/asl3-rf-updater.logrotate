@@ -1,0 +1,9 @@
+/var/log/asl3-rf-updater.log {
+    monthly
+    rotate 6
+    compress
+    delaycompress
+    missingok
+    notifempty
+    create 0640 root adm
+}

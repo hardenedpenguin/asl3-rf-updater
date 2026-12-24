@@ -1,0 +1,154 @@
+#!/bin/sh
+set -e
+
+# Postinst script - run after package installation
+# Optional node number from apt/dpkg environment (NODE_NUMBER=12345 apt install ...).
+NODE_NUMBER="${NODE_NUMBER-}"
+
+# Sourcing confmodule re-execs this script under the debconf frontend, so it
+# must happen at top level where "$@" still holds the script's arguments.
+if [ -f /usr/share/debconf/confmodule ]; then
+    # shellcheck disable=SC1091
+    . /usr/share/debconf/confmodule
+fi
+
+DEFAULTS="/etc/default/asl3-rf-updater"
+DEFAULTS_EXAMPLE="/usr/share/doc/asl3-rf-updater/asl3-rf-updater.example"
+DTMF_CONF="/etc/asterisk/custom/rpt/asl3-rf-updater.conf"
+DTMF_EXAMPLE="/usr/share/doc/asl3-rf-updater/asl3-rf-updater.conf.example"
+SUDOERS="/etc/sudoers.d/asl3-rf-updater"
+RPT_CONF="/etc/asterisk/rpt.conf"
+
+is_valid_node_number() {
+    echo "$1" | grep -qE '^[0-9]{1,10}$'
+}
+
+configured_node() {
+    [ -f "$DEFAULTS" ] || return 0
+    grep -E '^NODE=' "$DEFAULTS" 2>/dev/null | head -1 | cut -d= -f2- | tr -d "[:space:]\"'"
+}
+
+get_node_number() {
+    node=""
+
+    if is_valid_node_number "$NODE_NUMBER"; then
+        echo "$NODE_NUMBER"
+        return 0
+    fi
+
+    if command -v db_get >/dev/null 2>&1; then
+        if db_get asl3-rf-updater/node-number && is_valid_node_number "$RET"; then
+            echo "$RET"
+            return 0
+        fi
+    fi
+
+    node="$(configured_node)"
+    if is_valid_node_number "$node"; then
+        echo "$node"
+        return 0
+    fi
+
+    if [ -t 0 ] && [ -t 1 ]; then
+        echo "" >&2
+        echo "AllStarLink Node Number Configuration" >&2
+        echo "======================================" >&2
+        while ! is_valid_node_number "$node"; do
+            printf "Please enter your AllStarLink node number (1-10 digits): " >&2
+            read -r node || node=""
+            if [ -n "$node" ] && ! is_valid_node_number "$node"; then
+                echo "Invalid node number: $node" >&2
+                node=""
+            fi
+        done
+        echo "$node"
+        return 0
+    fi
+
+    return 1
+}
+
+remember_node_number() {
+    command -v db_set >/dev/null 2>&1 || return 0
+    db_set asl3-rf-updater/node-number "$1" || true
+}
+
+install_defaults() {
+    [ -f "$DEFAULTS" ] && return 0
+    [ -f "$DEFAULTS_EXAMPLE" ] || return 0
+
+    cp "$DEFAULTS_EXAMPLE" "$DEFAULTS"
+    chmod 0644 "$DEFAULTS"
+    echo "Default configuration installed at $DEFAULTS"
+}
+
+# Not a conffile: the package owns the NODE= line, the admin owns the rest.
+set_configured_node() {
+    node_number="$1"
+    tmp="$(mktemp "${DEFAULTS}.XXXXXX")"
+
+    if grep -qE '^NODE=' "$DEFAULTS"; then
+        sed "s/^NODE=.*/NODE=$node_number/" "$DEFAULTS" > "$tmp"
+    else
+        cat "$DEFAULTS" > "$tmp"
+        echo "NODE=$node_number" >> "$tmp"
+    fi
+
+    chmod 0644 "$tmp"
+    mv "$tmp" "$DEFAULTS"
+}
+
+# The DTMF commands live in a custom/rpt include that appends to [functions];
+# rpt.conf itself is never modified. Warn if it will not be loaded.
+check_rpt_include() {
+    [ -f "$RPT_CONF" ] || return 0
+
+    if ! grep -qE '^#tryinclude[[:space:]]+"custom/rpt/\*\.conf"' "$RPT_CONF"; then
+        echo "Warning: $RPT_CONF does not include custom/rpt/*.conf;"
+        echo "  the asl3-rf-updater DTMF commands will not load until it does."
+    fi
+}
+
+install_dtmf_conf() {
+    [ -f "$DTMF_CONF" ] && return 0
+
+    mkdir -p "$(dirname "$DTMF_CONF")"
+    cp "$DTMF_EXAMPLE" "$DTMF_CONF"
+    chmod 0644 "$DTMF_CONF"
+    echo "DTMF commands installed at $DTMF_CONF"
+}
+
+if [ "$1" = "configure" ]; then
+    node_number=""
+    if node_number="$(get_node_number)"; then
+        remember_node_number "$node_number"
+    else
+        node_number=""
+        echo "No node number configured."
+        echo "Use NODE_NUMBER=12345 apt install/reinstall asl3-rf-updater or answer debconf."
+    fi
+
+    install_defaults
+    install_dtmf_conf
+
+    if [ -f "$SUDOERS" ]; then
+        chmod 0440 "$SUDOERS"
+        if command -v visudo >/dev/null 2>&1; then
+            visudo -cf "$SUDOERS" >/dev/null 2>&1 || {
+                echo "Warning: $SUDOERS failed validation; DTMF commands will not run as root"
+            }
+        fi
+    fi
+
+if [ -n "$node_number" ]; then
+    set_configured_node "$node_number"
+else
+    echo "Set NODE in $DEFAULTS to the node that should speak announcements."
+fi
+
+check_rpt_include
+fi
+
+#DEBHELPER#
+
+exit 0

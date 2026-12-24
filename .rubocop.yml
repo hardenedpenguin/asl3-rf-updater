@@ -1,0 +1,43 @@
+AllCops:
+  NewCops: enable
+  TargetRubyVersion: 2.7
+  SuggestExtensions: false
+
+Metrics/BlockLength:
+  Exclude:
+    - 'test/**/*'
+
+Metrics/ClassLength:
+  Exclude:
+    - 'lib/asl3_rf_updater/*.rb'
+    - 'test/**/*'
+
+Naming/MethodParameterName:
+  AllowedNames:
+    - fn
+
+Metrics/MethodLength:
+  Max: 35
+
+Metrics/AbcSize:
+  Max: 35
+
+Metrics/CyclomaticComplexity:
+  Max: 15
+
+Metrics/PerceivedComplexity:
+  Max: 12
+
+Naming/PredicateMethod:
+  Exclude:
+    - 'lib/asl3_rf_updater/updater.rb'
+    - 'lib/asl3_rf_updater/rpt_conf.rb'
+
+Style/Documentation:
+  Enabled: false
+
+Style/StderrPuts:
+  Enabled: false
+
+Layout/LineLength:
+  Max: 120

@@ -1,0 +1,17 @@
+#!/bin/sh
+set -e
+
+# Postrm script - run after package removal
+# The DTMF include is left in place on remove (it is a user-editable config
+# file) and is deleted on purge; rpt.conf is never modified by this package.
+
+if [ "$1" = "purge" ]; then
+    rm -f /etc/default/asl3-rf-updater
+    rm -f /etc/asterisk/custom/rpt/asl3-rf-updater.conf
+    rm -rf /run/asl3-rf-updater
+    rm -f /var/log/asl3-rf-updater.log /var/log/asl3-rf-updater.log.*
+fi
+
+#DEBHELPER#
+
+exit 0

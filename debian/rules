@@ -1,0 +1,20 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@
+
+override_dh_auto_build:
+
+override_dh_auto_install:
+	# Install Ruby library and script
+	install -d $(CURDIR)/debian/asl3-rf-updater/usr/lib/asl3-rf-updater/asl3_rf_updater
+	install -m 644 lib/asl3_rf_updater/*.rb $(CURDIR)/debian/asl3-rf-updater/usr/lib/asl3-rf-updater/asl3_rf_updater/
+	install -d $(CURDIR)/debian/asl3-rf-updater/usr/sbin
+	install -m 755 asl3-rf-updater.rb $(CURDIR)/debian/asl3-rf-updater/usr/sbin/asl3-rf-updater
+	# Install example configuration
+	install -d $(CURDIR)/debian/asl3-rf-updater/usr/share/doc/asl3-rf-updater
+	install -m 644 asl3-rf-updater.conf.example $(CURDIR)/debian/asl3-rf-updater/usr/share/doc/asl3-rf-updater/
+	install -m 644 etc/default/asl3-rf-updater.example $(CURDIR)/debian/asl3-rf-updater/usr/share/doc/asl3-rf-updater/
+	# Install sudoers entry
+	install -d $(CURDIR)/debian/asl3-rf-updater/etc/sudoers.d
+	install -m 440 debian/asl3-rf-updater.sudoers $(CURDIR)/debian/asl3-rf-updater/etc/sudoers.d/asl3-rf-updater
