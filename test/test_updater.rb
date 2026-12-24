@@ -187,11 +187,40 @@ class ASL3RFUpdaterUpdaterTest < Minitest::Test
     assert_match(/Upgrade finished/, @spoken.last)
   end
 
-  def test_speak_skips_without_node
+  def unset_node_updater
     config = ASL3RFUpdater::Config.new(ASL3RFUpdater::Config::DEFAULTS.merge(
                                          node: '', log_file: File.join(@dir, 'test.log')
                                        ))
-    refute ASL3RFUpdater::Updater.new(config).speak('hello')
+    ASL3RFUpdater::Updater.new(config)
+  end
+
+  def test_parse_local_nodes_reads_cli_table
+    output = "                         \nNode\n----\n546050\n2000\n\n\n"
+    assert_equal %w[546050 2000], @updater.parse_local_nodes(output)
+  end
+
+  def test_configured_node_overrides_local_nodes
+    @updater.stub(:local_nodes, %w[546050 2000]) do
+      assert_equal ['1999'], @updater.announce_nodes
+    end
+  end
+
+  def test_speak_announces_on_every_local_node_without_node
+    updater = unset_node_updater
+    spoken_on = []
+    updater.stub(:local_nodes, %w[546050 2000]) do
+      updater.stub(:speak_on, ->(node, _text) { spoken_on << node }) do
+        assert updater.speak('hello')
+      end
+    end
+    assert_equal %w[546050 2000], spoken_on
+  end
+
+  def test_speak_skips_when_no_node_found
+    updater = unset_node_updater
+    updater.stub(:local_nodes, []) do
+      refute updater.speak('hello')
+    end
   end
 
   def test_status_reports_pending_window

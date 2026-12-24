@@ -2,6 +2,8 @@ asl3-rf-updater (1.0.1-1) unstable; urgency=medium
 
   * Reload app_rpt after a fresh install so the DTMF commands work
     immediately; upgrades never reload and a failed reload only warns.
+  * Drop the node number prompt. With NODE unset, announcements go to
+    every local node from "rpt localnodes"; NODE still picks one node.
 
  -- "Jory A. Pratt, W5GLE" <geekypenguin@gmail.com>  Thu, 24 Dec 2026 15:15:00 -0600
 

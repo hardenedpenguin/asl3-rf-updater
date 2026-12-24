@@ -1,7 +1,8 @@
 # Configuration for asl3-rf-updater
 # The package creates /etc/default/asl3-rf-updater from this file on first install.
 
-# AllStarLink node that receives spoken announcements (set by the package).
+# Node that speaks the announcements. Leave empty to announce on every local
+# node (from "asterisk -rx 'rpt localnodes'").
 NODE=
 
 # Seconds allowed between a check and its approval (30-900).

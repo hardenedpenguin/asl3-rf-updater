@@ -126,7 +126,7 @@ module ASL3RFUpdater
 
     def status
       pending = read_pending
-      lines = ["Node: #{config.node || '(not configured)'}"]
+      lines = [node_status]
       config.dtmf_codes.each { |action, code| lines << "#{action.capitalize}: *#{code}" }
       lines << "Confirmation timeout: #{config.confirm_timeout} seconds"
       lines << "Upgrade mode: #{config.upgrade_mode}"
@@ -177,15 +177,23 @@ module ASL3RFUpdater
 
     def speak(text)
       log("Speak: #{text}")
-      node = config.node
-      unless node
-        log('WARNING: NODE is not set in /etc/default/asl3-rf-updater; skipping announcement.')
+      nodes = announce_nodes
+      if nodes.empty?
+        log('WARNING: No local node found and NODE is not set; skipping announcement.')
         return false
       end
 
-      ok = system(*tts_command(node, text), in: File::NULL, out: log_io, err: log_io)
-      log("WARNING: TTS failed: #{text}") unless ok
-      ok
+      nodes.map { |node| speak_on(node, text) }.all?
+    end
+
+    # An OS upgrade affects every node on the box, so with no NODE set every
+    # local node hears the announcements.
+    def announce_nodes
+      config.node ? [config.node] : local_nodes
+    end
+
+    def parse_local_nodes(output)
+      output.each_line.map(&:strip).grep(/\A\d{1,10}\z/).uniq
     end
 
     def log(message)
@@ -254,6 +262,13 @@ module ASL3RFUpdater
       end
     end
 
+    def node_status
+      return "Node: #{config.node}" if config.node
+
+      nodes = local_nodes
+      "Nodes: all local (#{nodes.empty? ? 'none found' : nodes.join(', ')})"
+    end
+
     def pending_status(pending)
       return 'Pending request: none' unless pending
 
@@ -275,6 +290,23 @@ module ASL3RFUpdater
 
     def plural(count, noun)
       count == 1 ? "1 #{noun}" : "#{count} #{noun}s"
+    end
+
+    def local_nodes
+      output, status = Open3.capture2e('asterisk', '-rx', 'rpt localnodes', stdin_data: '')
+      return parse_local_nodes(output) if status.success?
+
+      log("asterisk -rx 'rpt localnodes' failed:\n#{output}")
+      []
+    rescue SystemCallError => e
+      log("asterisk -rx 'rpt localnodes' failed: #{e.message}")
+      []
+    end
+
+    def speak_on(node, text)
+      ok = system(*tts_command(node, text), in: File::NULL, out: log_io, err: log_io)
+      log("WARNING: TTS failed on node #{node}: #{text}") unless ok
+      ok
     end
 
     def tts_command(node, text)

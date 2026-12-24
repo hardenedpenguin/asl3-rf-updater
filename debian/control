@@ -14,8 +14,7 @@ Depends: ${misc:Depends},
          asl3-asterisk,
          asl3-tts,
          sudo,
-         systemd,
-         debconf (>= 0.5) | debconf-2.0
+         systemd
 Description: Check for and approve system updates over RF on AllStarLink
  Lets a control operator update an AllStarLink 3 node from the radio:
   - *860 refreshes package lists and announces how many updates exist

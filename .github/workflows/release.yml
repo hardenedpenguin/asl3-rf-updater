@@ -47,7 +47,7 @@ jobs:
         run: rubocop lib/ asl3-rf-updater.rb test/
 
       - name: Run ShellCheck
-        run: shellcheck debian/postinst debian/postrm debian/config
+        run: shellcheck debian/postinst debian/postrm
 
       - name: Validate sudoers
         run: sudo visudo -cf debian/asl3-rf-updater.sudoers

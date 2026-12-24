@@ -1,8 +1,0 @@
-Template: asl3-rf-updater/node-number
-Type: string
-Default: 
-Description: AllStarLink Node Number
- Please enter your AllStarLink node number (1-10 digits).
- Update announcements are spoken on this node and its DTMF function
- table receives the check, approve, and cancel commands.
- You can change this later by editing /etc/default/asl3-rf-updater.

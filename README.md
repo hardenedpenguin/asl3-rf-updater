@@ -15,20 +15,20 @@ sudo apt install ./hardenedpenguin-archive-keyring_1.0_all.deb
 sudo apt update
 ```
 
-Install **asl3-rf-updater** (replace `12345` with your AllStarLink node number):
+Install **asl3-rf-updater**:
 
 ```bash
-sudo NODE_NUMBER=12345 apt install asl3-rf-updater
+sudo apt install asl3-rf-updater
 ```
 
-On an interactive install, debconf may prompt for the node number instead. Upgrades reuse the node number from `/etc/default/asl3-rf-updater`.
+No node number is needed. Announcements go to every node on the box (from `asterisk -rx "rpt localnodes"`) unless you set `NODE` in `/etc/default/asl3-rf-updater`.
 
 A fresh install reloads app_rpt so the DTMF commands work right away. Upgrades never reload; if you edit the DTMF include, reload yourself with `sudo asterisk -rx "module reload app_rpt.so"`.
 
 ### What gets installed
 
 - The `asl3-rf-updater` Ruby script at `/usr/sbin/asl3-rf-updater` and its library in `/usr/lib/asl3-rf-updater/`
-- `/etc/default/asl3-rf-updater` (runtime settings, including `NODE`)
+- `/etc/default/asl3-rf-updater` (runtime settings)
 - `/etc/asterisk/custom/rpt/asl3-rf-updater.conf`, which appends the DTMF commands to `[functions]` and to the `functions-main` template (`[functions-main](+TEMPLATES=include)`)
 - `/etc/sudoers.d/asl3-rf-updater`, allowing the `asterisk` user to run exactly `asl3-rf-updater check`, `approve`, and `cancel` as root
 - `/etc/logrotate.d/asl3-rf-updater`
@@ -69,21 +69,14 @@ Edit `/etc/asterisk/custom/rpt/asl3-rf-updater.conf`, then reload app_rpt. Spoke
 
 | Variable | Purpose |
 |----------|---------|
-| `NODE` | Node that receives announcements (managed by the package) |
+| `NODE` | Node that speaks announcements; empty means every local node |
 | `CONFIRM_TIMEOUT` | Seconds allowed between check and approve (30-900) |
 | `UPGRADE_MODE` | `upgrade` (default) or `dist-upgrade` |
 | `LOG_FILE` | Log path |
 | `APT_LOCK_TIMEOUT` | Seconds to wait for another apt/dpkg process |
 | `ASTERISK_WAIT` | Seconds to wait for Asterisk before the final announcement |
 
-### Changing the node number
-
-```bash
-sudo NODE_NUMBER=NEW_NODE_NUMBER apt install --reinstall asl3-rf-updater
-sudo asterisk -rx "module reload app_rpt.so"
-```
-
-Or edit `NODE=` in `/etc/default/asl3-rf-updater`; no `rpt.conf` change is needed.
+Settings are read on every command, so edits take effect without a reload.
 
 ---
 
@@ -114,7 +107,7 @@ sudo asterisk -rx "module reload app_rpt.so"
 ```bash
 for f in test/test_*.rb; do ruby -Itest "$f"; done
 rubocop lib/ asl3-rf-updater.rb test/
-shellcheck debian/postinst debian/postrm debian/config
+shellcheck debian/postinst debian/postrm
 ```
 
 ---
