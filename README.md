@@ -1,5 +1,10 @@
 # ASL3 RF Updater
 
+![GitHub total downloads](https://img.shields.io/github/downloads/hardenedpenguin/asl3-rf-updater/total?style=flat-square)
+[![Latest release](https://img.shields.io/github/v/release/hardenedpenguin/asl3-rf-updater?style=flat-square)](https://github.com/hardenedpenguin/asl3-rf-updater/releases/latest)
+[![Build](https://img.shields.io/github/actions/workflow/status/hardenedpenguin/asl3-rf-updater/package.yml?branch=main&style=flat-square)](https://github.com/hardenedpenguin/asl3-rf-updater/actions/workflows/package.yml)
+[![License: GPL-2+](https://img.shields.io/badge/license-GPL--2%2B-blue?style=flat-square)](debian/copyright)
+
 A Debian package for AllStarLink V3 nodes that lets a control operator check for and install system updates from the radio using DTMF. It is packaged the same way as [sayip-node-utils](https://github.com/hardenedpenguin/sayip-reboot-halt-saypublicip).
 
 ---
