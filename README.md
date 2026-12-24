@@ -19,10 +19,11 @@ Install **asl3-rf-updater** (replace `12345` with your AllStarLink node number):
 
 ```bash
 sudo NODE_NUMBER=12345 apt install asl3-rf-updater
-sudo asterisk -rx "module reload app_rpt.so"
 ```
 
 On an interactive install, debconf may prompt for the node number instead. Upgrades reuse the node number from `/etc/default/asl3-rf-updater`.
+
+A fresh install reloads app_rpt so the DTMF commands work right away. Upgrades never reload; if you edit the DTMF include, reload yourself with `sudo asterisk -rx "module reload app_rpt.so"`.
 
 ### What gets installed
 

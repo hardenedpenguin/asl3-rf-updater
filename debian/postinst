@@ -118,6 +118,25 @@ install_dtmf_conf() {
     echo "DTMF commands installed at $DTMF_CONF"
 }
 
+# app_rpt aborts a reload on config errors and keeps its running state, so a
+# failure here never takes the node down; it only means a manual reload.
+reload_app_rpt() {
+    manual='sudo asterisk -rx "module reload app_rpt.so"'
+
+    if ! command -v asterisk >/dev/null 2>&1 || ! systemctl is-active --quiet asterisk 2>/dev/null; then
+        echo "Asterisk is not running; DTMF commands load when it starts."
+        return 0
+    fi
+
+    output="$(timeout 30 asterisk -rx "module reload app_rpt.so" 2>&1)" || true
+    if echo "$output" | grep -q "reloaded successfully"; then
+        echo "Reloaded app_rpt; DTMF commands are active."
+    else
+        echo "Warning: app_rpt reload did not succeed: $output"
+        echo "  Check /var/log/asterisk/messages.log, then run: $manual"
+    fi
+}
+
 if [ "$1" = "configure" ]; then
     node_number=""
     if node_number="$(get_node_number)"; then
@@ -129,6 +148,8 @@ if [ "$1" = "configure" ]; then
     fi
 
     install_defaults
+    dtmf_conf_created=0
+    [ -f "$DTMF_CONF" ] || dtmf_conf_created=1
     install_dtmf_conf
 
     if [ -f "$SUDOERS" ]; then
@@ -140,13 +161,18 @@ if [ "$1" = "configure" ]; then
         fi
     fi
 
-if [ -n "$node_number" ]; then
-    set_configured_node "$node_number"
-else
-    echo "Set NODE in $DEFAULTS to the node that should speak announcements."
-fi
+    if [ -n "$node_number" ]; then
+        set_configured_node "$node_number"
+    else
+        echo "Set NODE in $DEFAULTS to the node that should speak announcements."
+    fi
 
-check_rpt_include
+    check_rpt_include
+
+    # Only a fresh include needs loading; upgrades leave the running node alone.
+    if [ "$dtmf_conf_created" -eq 1 ]; then
+        reload_app_rpt
+    fi
 fi
 
 #DEBHELPER#
